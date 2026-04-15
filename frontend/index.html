@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BrandPulse — Sentiment Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --bg4: #1e1e27;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eeff;
+    --text2: #9b99b5;
+    --text3: #5a5875;
+    --accent: #7c6ff7;
+    --accent2: #a89fff;
+    --accent-glow: rgba(124,111,247,0.25);
+    --green: #3fcf8e;
+    --red: #f05c5c;
+    --amber: #f0a050;
+    --teal: #3fd4cf;
+    --pink: #e87cbf;
+    --blue: #5ca8f0;
+    --radius: 12px;
+    --radius-lg: 18px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID NOISE BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,111,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,111,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ─── HEADER ─── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 32px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+  .header-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── SEARCH SECTION ─── */
+  .search-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 48px;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-wrap { display: flex; flex-direction: column; }
+
+  input[type="text"], input[type="number"] {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input::placeholder { color: var(--text3); }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  /* Tags input */
+  .tags-input-container {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    min-height: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    cursor: text;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .tags-input-container:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .tag-chip {
+    background: rgba(124,111,247,0.15);
+    border: 1px solid rgba(124,111,247,0.3);
+    color: var(--accent2);
+    border-radius: 6px;
+    padding: 2px 8px 2px 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+  }
+  .tag-remove {
+    cursor: pointer;
+    color: var(--accent);
+    opacity: 0.6;
+    font-size: 16px;
+    line-height: 1;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+  .tag-remove:hover { opacity: 1; }
+  .tags-input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--font-body);
+    min-width: 120px;
+    flex: 1;
+  }
+  .tags-input::placeholder { color: var(--text3); }
+
+  .search-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .days-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .days-input {
+    width: 80px !important;
+  }
+
+  /* ─── SEARCH BUTTON ─── */
+  .btn-search {
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    padding: 13px 28px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    align-self: flex-end;
+    margin-top: 20px;
+  }
+  .btn-search:hover {
+    background: #9087ff;
+    box-shadow: 0 4px 20px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+  .btn-search:active { transform: translateY(0); }
+  .btn-search:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ─── PROGRESS TRACKER ─── */
+  .progress-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 40px;
+    display: none;
+  }
+  .progress-panel.visible { display: block; }
+  .progress-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .progress-spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .progress-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .progress-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--bg3);
+    border: 1px solid transparent;
+    transition: all 0.3s;
+    opacity: 0.4;
+  }
+  .progress-step.active {
+    opacity: 1;
+    border-color: var(--accent);
+    background: rgba(124,111,247,0.08);
+  }
+  .progress-step.done {
+    opacity: 0.7;
+    border-color: rgba(63,207,142,0.3);
+    background: rgba(63,207,142,0.05);
+  }
+  .step-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--bg4);
+    flex-shrink: 0;
+  }
+  .progress-step.active .step-icon { background: var(--accent-glow); }
+  .progress-step.done .step-icon { background: rgba(63,207,142,0.15); }
+  .step-text {
+    font-size: 13px;
+    color: var(--text2);
+    font-family: var(--font-mono);
+  }
+  .progress-step.active .step-text { color: var(--text); }
+  .progress-msg {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    padding-left: 2px;
+  }
+
+  /* ─── GRAPH SECTION ─── */
+  .graph-section { margin-bottom: 40px; display: none; }
+  .graph-section.visible { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .brand-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--font-mono);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-item.main-brand .legend-dot {
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 28px 20px;
+    position: relative;
+  }
+
+  /* Time range selector */
+  .time-range-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .range-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .range-slider-wrap {
+    flex: 1;
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+  .range-track {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+  }
+  .range-fill {
+    position: absolute;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  input[type="range"].slider {
+    position: absolute;
+    width: 100%;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+  input[type="range"].slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px var(--accent-glow);
+    cursor: grab;
+  }
+  input[type="range"].slider::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: grab;
+  }
+  .range-dates {
+    display: flex;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .btn-analyse {
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 9px 20px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent2);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-analyse:hover {
+    background: var(--accent-glow);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+  .btn-analyse:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ─── CHART CANVAS ─── */
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+  }
+
+  /* ─── ANALYSIS RESULTS ─── */
+  .analysis-section { display: none; }
+  .analysis-section.visible { display: block; }
+
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .analysis-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+  .analysis-card-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  /* Word clouds */
+  .word-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    line-height: 1.3;
+  }
+  .word-token {
+    cursor: default;
+    font-family: var(--font-mono);
+    border-radius: 4px;
+    padding: 2px 6px;
+    transition: transform 0.15s;
+    display: inline-block;
+  }
+  .word-token:hover { transform: scale(1.08); }
+  .word-token.positive {
+    color: var(--green);
+    background: rgba(63,207,142,0.1);
+  }
+  .word-token.negative {
+    color: var(--red);
+    background: rgba(240,92,92,0.1);
+  }
+
+  /* Spikes timeline */
+  .spike-timeline { display: flex; flex-direction: column; gap: 10px; }
+  .spike-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg3);
+    border-radius: 8px;
+    border-left: 3px solid transparent;
+  }
+  .spike-event.spike { border-color: var(--green); }
+  .spike-event.drop { border-color: var(--red); }
+  .spike-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .spike-event.spike .spike-badge { background: rgba(63,207,142,0.15); color: var(--green); }
+  .spike-event.drop .spike-badge { background: rgba(240,92,92,0.15); color: var(--red); }
+  .spike-meta { font-size: 12px; color: var(--text2); font-family: var(--font-mono); }
+
+  /* LLM explanation */
+  .explanation-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .explanation-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text2);
+    white-space: pre-line;
+  }
+
+  /* Brand tabs */
+  .brand-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .brand-tab {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .brand-tab.active {
+    border-color: var(--accent);
+    color: var(--accent2);
+    background: var(--accent-glow);
+  }
+
+  /* Loading shimmer */
+  .shimmer {
+    background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 8px;
+    height: 80px;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .search-section { grid-template-columns: 1fr; }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      BrandPulse
+    </div>
+    <div class="header-tag">SENTIMENT INTELLIGENCE v1.0</div>
+  </header>
+
+  <!-- SEARCH SECTION -->
+  <div class="search-section">
+    <div class="input-wrap">
+      <div class="field-label">Brand</div>
+      <input type="text" id="brand-input" placeholder="e.g. Apple, Tesla, OpenAI" />
+    </div>
+
+    <div class="input-wrap">
+      <div class="field-label">Competitors — press Enter or comma to add</div>
+      <div class="tags-input-container" id="tags-container" onclick="document.getElementById('competitor-input').focus()">
+        <input type="text" id="competitor-input" class="tags-input" placeholder="Add competitor..." />
+      </div>
+    </div>
+
+    <div class="search-controls">
+      <div class="days-row">
+        <div class="input-wrap">
+          <div class="field-label">Days</div>
+          <input type="number" id="days-input" class="days-input" value="14" min="1" max="90" />
+        </div>
+      </div>
+      <button class="btn-search" id="search-btn" onclick="startSearch()">
+        Search &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- PROGRESS PANEL -->
+  <div class="progress-panel" id="progress-panel">
+    <div class="progress-header">
+      <div class="progress-spinner" id="progress-spinner"></div>
+      <div class="progress-title" id="progress-title">Initializing pipeline...</div>
+    </div>
+    <div class="progress-steps">
+      <div class="progress-step" id="step-extracting_data">
+        <div class="step-icon">📡</div>
+        <div class="step-text">Extracting YouTube data</div>
+      </div>
+      <div class="progress-step" id="step-saving_data">
+        <div class="step-icon">💾</div>
+        <div class="step-text">Saving to MongoDB</div>
+      </div>
+      <div class="progress-step" id="step-sentiment_analysis">
+        <div class="step-icon">🧠</div>
+        <div class="step-text">Sentiment analysis</div>
+      </div>
+      <div class="progress-step" id="step-scoring">
+        <div class="step-icon">📊</div>
+        <div class="step-text">Computing EMA scores</div>
+      </div>
+      <div class="progress-step" id="step-visualization_ready">
+        <div class="step-icon">✅</div>
+        <div class="step-text">Building visualization</div>
+      </div>
+    </div>
+    <div class="progress-msg" id="progress-msg"></div>
+  </div>
+
+  <!-- GRAPH SECTION -->
+  <div class="graph-section" id="graph-section">
+    <div class="section-header">
+      <div class="section-title">Sentiment Trends</div>
+      <div class="brand-legend" id="brand-legend"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-container">
+        <canvas id="trend-chart" role="img" aria-label="Multi-brand sentiment trend chart">Sentiment trend data for searched brands.</canvas>
+      </div>
+
+      <div class="time-range-row">
+        <div class="range-label">Window</div>
+        <div class="range-slider-wrap">
+          <div class="range-track"></div>
+          <div class="range-fill" id="range-fill"></div>
+          <input type="range" class="slider" id="range-start" min="0" value="0" />
+          <input type="range" class="slider" id="range-end" min="0" value="100" />
+        </div>
+        <div class="range-dates">
+          <span id="range-start-label">—</span>
+          <span style="color:var(--text3)">→</span>
+          <span id="range-end-label">—</span>
+        </div>
+        <button class="btn-analyse" id="analyse-btn" onclick="runAnalysis()">
+          Analyse ↗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS SECTION -->
+  <div class="analysis-section" id="analysis-section">
+    <div class="section-header" style="margin-bottom:16px;">
+      <div class="section-title">Analysis</div>
+    </div>
+
+    <div class="brand-tabs" id="analysis-tabs"></div>
+    <div id="analysis-content"></div>
+  </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const API_BASE = window.location.origin;
+const WS_BASE = API_BASE.replace(/^http/, 'ws');
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let competitors = [];
+let allDates = [];
+let chartInstance = null;
+let currentBrands = [];
+let analysisData = {};
+
+// ─── BRAND COLORS ─────────────────────────────────────────────────────────────
+const PALETTE = ['#7c6ff7','#3fcf8e','#f05c5c','#f0a050','#3fd4cf','#e87cbf','#5ca8f0','#c0a0f7'];
+
+function brandColor(index, isMain = false) {
+  return PALETTE[index % PALETTE.length];
+}
+
+// ─── TAGS INPUT ───────────────────────────────────────────────────────────────
+document.getElementById('competitor-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/, '');
+    if (val && !competitors.includes(val)) {
+      competitors.push(val);
+      renderTags();
+    }
+    e.target.value = '';
+  } else if (e.key === 'Backspace' && e.target.value === '' && competitors.length) {
+    competitors.pop();
+    renderTags();
+  }
+});
+
+function renderTags() {
+  const container = document.getElementById('tags-container');
+  const input = document.getElementById('competitor-input');
+  // Remove existing chips
+  container.querySelectorAll('.tag-chip').forEach(c => c.remove());
+  // Re-insert chips before the input
+  competitors.forEach((comp, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${comp}<button class="tag-remove" onclick="removeTag(${i})">&times;</button>`;
+    container.insertBefore(chip, input);
+  });
+}
+
+function removeTag(i) {
+  competitors.splice(i, 1);
+  renderTags();
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+async function startSearch() {
+  const brand = document.getElementById('brand-input').value.trim();
+  if (!brand) { alert('Please enter a brand name'); return; }
+
+  const numDays = parseInt(document.getElementById('days-input').value) || 14;
+  currentBrands = [brand, ...competitors];
+
+  // Show progress, hide old sections
+  document.getElementById('progress-panel').classList.add('visible');
+  document.getElementById('graph-section').classList.remove('visible');
+  document.getElementById('analysis-section').classList.remove('visible');
+  document.getElementById('search-btn').disabled = true;
+  resetProgressSteps();
+
+  try {
+    const res = await fetch(`${API_BASE}/api/search`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ brand_name: brand, competitors, num_days: numDays })
+    });
+    const { task_id } = await res.json();
+    connectWebSocket(task_id, brand, numDays);
+  } catch (err) {
+    showError('Failed to connect to API: ' + err.message);
+  }
+}
+
+function connectWebSocket(taskId, brand, numDays) {
+  const ws = new WebSocket(`${WS_BASE}/ws/${taskId}`);
+
+  ws.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    updateProgress(msg);
+
+    if (msg.stage === 'visualization_ready') {
+      ws.close();
+      // Build date range
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - numDays + 1);
+      loadScoresAndRender(
+        currentBrands,
+        start.toISOString().slice(0, 10),
+        end.toISOString().slice(0, 10)
+      );
+    }
+    if (msg.stage === 'error') {
+      ws.close();
+      showError(msg.message);
+    }
+  };
+
+  ws.onerror = () => showError('WebSocket connection error');
+  ws.onclose = () => {
+    const spinner = document.getElementById('progress-spinner');
+    if (spinner) spinner.style.animation = 'none';
+  };
+}
+
+// ─── PROGRESS ─────────────────────────────────────────────────────────────────
+const STAGE_ORDER = ['extracting_data','saving_data','sentiment_analysis','scoring','visualization_ready'];
+let completedStages = new Set();
+
+function resetProgressSteps() {
+  completedStages.clear();
+  STAGE_ORDER.forEach(s => {
+    const el = document.getElementById(`step-${s}`);
+    if (el) { el.classList.remove('active', 'done'); }
+  });
+}
+
+function updateProgress(msg) {
+  const { stage, message } = msg;
+
+  document.getElementById('progress-title').textContent = message;
+  document.getElementById('progress-msg').textContent = message;
+
+  // Mark previous stages done
+  const idx = STAGE_ORDER.indexOf(stage);
+  STAGE_ORDER.forEach((s, i) => {
+    const el = document.getElementById(`step-${s}`);
+    if (!el) return;
+    if (i < idx) {
+      el.classList.remove('active');
+      el.classList.add('done');
+      completedStages.add(s);
+    } else if (i === idx) {
+      el.classList.add('active');
+      el.classList.remove('done');
+    }
+  });
+
+  if (stage === 'visualization_ready') {
+    STAGE_ORDER.forEach(s => {
+      const el = document.getElementById(`step-${s}`);
+      if (el) { el.classList.add('done'); el.classList.remove('active'); }
+    });
+    document.getElementById('progress-title').textContent = '✅ Pipeline complete!';
+    document.getElementById('search-btn').disabled = false;
+  }
+}
+
+function showError(msg) {
+  document.getElementById('progress-title').textContent = '⚠️ ' + msg;
+  document.getElementById('progress-spinner').style.animation = 'none';
+  document.getElementById('search-btn').disabled = false;
+}
+
+// ─── SCORES & CHART ───────────────────────────────────────────────────────────
+async function loadScoresAndRender(brands, startDate, endDate) {
+  try {
+    const res = await fetch(`${API_BASE}/api/scores`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ brands, start_date: startDate, end_date: endDate })
+    });
+    const data = await res.json();
+    allDates = data.dates;
+    renderChart(brands, data.series);
+    setupRangeSliders(data.dates);
+    document.getElementById('graph-section').classList.add('visible');
+  } catch (err) {
+    showError('Failed to load scores: ' + err.message);
+  }
+}
+
+function renderChart(brands, series) {
+  const ctx = document.getElementById('trend-chart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+
+  const datasets = series.map((s, i) => {
+    const isMain = i === 0;
+    const color = brandColor(i, isMain);
+    return {
+      label: s.brand,
+      data: s.data.map(p => p.score),
+      borderColor: color,
+      backgroundColor: `${color}18`,
+      borderWidth: isMain ? 2.5 : 1.5,
+      pointRadius: isMain ? 3 : 2,
+      pointHoverRadius: 5,
+      tension: 0.4,
+      fill: isMain,
+      borderDash: isMain ? [] : [5, 3],
+      shadowBlur: isMain ? 12 : 0,
+      shadowColor: isMain ? color : 'transparent',
+    };
+  });
+
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels: allDates, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#18181f',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#f0eeff',
+          bodyColor: '#9b99b5',
+          titleFont: { family: "'DM Mono'", size: 11 },
+          bodyFont: { family: "'DM Mono'", size: 11 },
+          padding: 12,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.raw !== null ? ctx.raw.toFixed(3) : 'N/A'}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+          ticks: {
+            color: '#5a5875',
+            font: { family: "'DM Mono'", size: 10 },
+            maxTicksLimit: 8,
+            maxRotation: 0
+          }
+        },
+        y: {
+          min: -1, max: 1,
+          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+          ticks: {
+            color: '#5a5875',
+            font: { family: "'DM Mono'", size: 10 },
+            callback: v => v.toFixed(1)
+          }
+        }
+      }
+    }
+  });
+
+  // Render legend
+  const legend = document.getElementById('brand-legend');
+  legend.innerHTML = brands.map((b, i) => {
+    const color = brandColor(i, i === 0);
+    const isMain = i === 0;
+    return `<div class="legend-item ${isMain ? 'main-brand' : ''}" style="--lc:${color}">
+      <div class="legend-dot" style="background:${color};${isMain ? `box-shadow:0 0 8px ${color}` : ''}"></div>
+      ${b}
+    </div>`;
+  }).join('');
+}
+
+// ─── RANGE SLIDERS ────────────────────────────────────────────────────────────
+function setupRangeSliders(dates) {
+  const startSlider = document.getElementById('range-start');
+  const endSlider = document.getElementById('range-end');
+  const max = dates.length - 1;
+
+  startSlider.max = max;
+  startSlider.value = 0;
+  endSlider.max = max;
+  endSlider.value = max;
+
+  function update() {
+    let s = parseInt(startSlider.value);
+    let e = parseInt(endSlider.value);
+    if (s >= e) {
+      if (this === startSlider) s = e - 1;
+      else e = s + 1;
+      startSlider.value = s;
+      endSlider.value = e;
+    }
+    const pct_s = (s / max) * 100;
+    const pct_e = (e / max) * 100;
+    document.getElementById('range-fill').style.cssText = `left:${pct_s}%;width:${pct_e - pct_s}%;`;
+    document.getElementById('range-start-label').textContent = dates[s] || '';
+    document.getElementById('range-end-label').textContent = dates[e] || '';
+
+    // Highlight chart region (optional visual: update chartInstance xMin/xMax)
+    if (chartInstance) {
+      chartInstance.options.scales.x.min = dates[s];
+      chartInstance.options.scales.x.max = dates[e];
+      chartInstance.update('none');
+    }
+  }
+
+  startSlider.addEventListener('input', update);
+  endSlider.addEventListener('input', update);
+  update.call(startSlider);
+}
+
+// ─── ANALYSIS ─────────────────────────────────────────────────────────────────
+async function runAnalysis() {
+  const startSlider = document.getElementById('range-start');
+  const endSlider = document.getElementById('range-end');
+  const startDate = allDates[parseInt(startSlider.value)];
+  const endDate = allDates[parseInt(endSlider.value)];
+  const brand = document.getElementById('brand-input').value.trim();
+
+  document.getElementById('analyse-btn').disabled = true;
+  document.getElementById('analyse-btn').textContent = 'Analysing...';
+
+  // Show loading shimmer
+  const analysisSection = document.getElementById('analysis-section');
+  analysisSection.classList.add('visible');
+  document.getElementById('analysis-content').innerHTML = '<div class="shimmer"></div>';
+  document.getElementById('analysis-tabs').innerHTML = '';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/analyse`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        brand_name: brand,
+        competitors,
+        start_date: startDate,
+        end_date: endDate
+      })
+    });
+    const data = await res.json();
+    analysisData = data.results;
+    renderAnalysis(currentBrands);
+  } catch (err) {
+    document.getElementById('analysis-content').innerHTML =
+      `<div style="color:var(--red);font-size:13px;">Analysis failed: ${err.message}</div>`;
+  } finally {
+    document.getElementById('analyse-btn').disabled = false;
+    document.getElementById('analyse-btn').textContent = 'Analyse ↗';
+  }
+}
+
+function renderAnalysis(brands) {
+  // Build tabs
+  const tabsEl = document.getElementById('analysis-tabs');
+  tabsEl.innerHTML = brands.map((b, i) =>
+    `<div class="brand-tab ${i === 0 ? 'active' : ''}" onclick="switchBrand('${b}', this)">${b}</div>`
+  ).join('');
+
+  // Render first brand
+  if (brands.length > 0) renderBrandAnalysis(brands[0]);
+}
+
+function switchBrand(brand, tab) {
+  document.querySelectorAll('.brand-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  renderBrandAnalysis(brand);
+}
+
+function renderBrandAnalysis(brand) {
+  const data = analysisData[brand];
+  if (!data) {
+    document.getElementById('analysis-content').innerHTML =
+      '<div style="color:var(--text3);font-size:13px;">No analysis data for this brand.</div>';
+    return;
+  }
+
+  const { stats, word_clouds, spike_events, explanation } = data;
+
+  // Stats
+  const statsHTML = `
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--text)">${stats.total_comments.toLocaleString()}</div>
+      <div class="stat-label">Total Comments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--green)">${stats.positive_pct}%</div>
+      <div class="stat-label">Positive</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--red)">${stats.negative_pct}%</div>
+      <div class="stat-label">Negative</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--amber)">${(100 - stats.positive_pct - stats.negative_pct).toFixed(1)}%</div>
+      <div class="stat-label">Neutral</div>
+    </div>
+  </div>`;
+
+  // Word clouds
+  const posCloud = (word_clouds.positive || []).map(w =>
+    `<span class="word-token positive" style="font-size:${w.size}px" title="${w.count} mentions">${w.word}</span>`
+  ).join('') || '<span style="color:var(--text3);font-size:13px;">No positive comments.</span>';
+
+  const negCloud = (word_clouds.negative || []).map(w =>
+    `<span class="word-token negative" style="font-size:${w.size}px" title="${w.count} mentions">${w.word}</span>`
+  ).join('') || '<span style="color:var(--text3);font-size:13px;">No negative comments.</span>';
+
+  // Spikes
+  const spikesHTML = spike_events.length ? spike_events.map(e =>
+    `<div class="spike-event ${e.direction}">
+      <span class="spike-badge">${e.direction === 'spike' ? '▲' : '▼'} ${e.date}</span>
+      <div>
+        <div style="font-size:13px;color:var(--text);margin-bottom:3px;">
+          ${e.direction === 'spike' ? 'Sentiment spike' : 'Sentiment drop'} of ${(e.magnitude * 100).toFixed(1)}%
+        </div>
+        <div class="spike-meta">Score: ${e.score.toFixed(3)} · Baseline: ${e.baseline.toFixed(3)}</div>
+      </div>
+    </div>`
+  ).join('') : '<div style="color:var(--text3);font-size:13px;">No significant spikes detected in this window.</div>';
+
+  document.getElementById('analysis-content').innerHTML = `
+    ${statsHTML}
+
+    <div class="analysis-grid">
+      <div class="analysis-card">
+        <div class="analysis-card-title">
+          <div class="title-dot" style="background:var(--green)"></div>
+          Positive Themes
+        </div>
+        <div class="word-cloud">${posCloud}</div>
+      </div>
+      <div class="analysis-card">
+        <div class="analysis-card-title">
+          <div class="title-dot" style="background:var(--red)"></div>
+          Negative Themes
+        </div>
+        <div class="word-cloud">${negCloud}</div>
+      </div>
+    </div>
+
+    <div class="analysis-card" style="margin-bottom:20px;">
+      <div class="analysis-card-title">
+        <div class="title-dot" style="background:var(--amber)"></div>
+        Sentiment Events
+      </div>
+      <div class="spike-timeline">${spikesHTML}</div>
+    </div>
+
+    <div class="explanation-card">
+      <div class="analysis-card-title" style="margin-bottom:16px;">
+        <div class="title-dot" style="background:var(--accent)"></div>
+        AI Insights — ${brand}
+      </div>
+      <div class="explanation-text">${explanation || 'No explanation available.'}</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

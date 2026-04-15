@@ -1,0 +1,34 @@
+# ─── Web framework ────────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+websockets==12.0
+pydantic==2.7.1
+
+# ─── YouTube ──────────────────────────────────────────────────────────────────
+google-api-python-client==2.129.0
+
+# ─── Databases ────────────────────────────────────────────────────────────────
+pymongo==4.7.1
+psycopg2-binary==2.9.9
+
+# ─── HTTP ─────────────────────────────────────────────────────────────────────
+requests==2.31.0
+
+# ─── Language detection ───────────────────────────────────────────────────────
+langdetect==1.0.9
+
+# ─── Embeddings (local — ~80MB download on first run) ────────────────────────
+# Remove this line if you prefer Groq-only embeddings
+sentence-transformers==3.0.1
+torch==2.2.2+cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# ─── Clustering ───────────────────────────────────────────────────────────────
+scikit-learn==1.5.0
+numpy==1.26.4
+
+# ─── Env ──────────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+
+# ─── Reddit ───────────────────────────────────────────────────────────────────
+praw==7.7.1
