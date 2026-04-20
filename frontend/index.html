@@ -408,8 +408,10 @@
     padding: 0;
     border: none;
     box-shadow: none;
+    pointer-events: none;
   }
   input[type="range"].slider::-webkit-slider-thumb {
+    pointer-events: all;
     -webkit-appearance: none;
     width: 16px; height: 16px;
     border-radius: 50%;
@@ -419,12 +421,15 @@
     cursor: grab;
   }
   input[type="range"].slider::-moz-range-thumb {
+    pointer-events: all;
     width: 16px; height: 16px;
     border-radius: 50%;
     background: var(--accent);
     border: 2px solid var(--bg);
     cursor: grab;
   }
+  #range-start { z-index: 3; }
+  #range-end   { z-index: 4; }
   .range-dates {
     display: flex;
     gap: 6px;
@@ -624,11 +629,181 @@
   }
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
+  /* Mini charts row */
+  .mini-charts-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .mini-chart-card {
+    padding: 20px 20px 16px !important;
+  }
+  .donut-center {
+    position: absolute;
+    text-align: center;
+    pointer-events: none;
+  }
+  .donut-score {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+    line-height: 1;
+  }
+  .donut-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .gauge-brand {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+  .gauge-bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: var(--bg4);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 3px 0;
+  }
+  .gauge-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .gauge-score-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  @media (max-width: 768px) {
+    .mini-charts-row { grid-template-columns: 1fr; }
+  }
+
+  /* Sentiment breakdown bar */
+  .breakdown-bar-wrap {
+    margin-bottom: 24px;
+  }
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .breakdown-brand {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    width: 80px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .breakdown-bar {
+    flex: 1;
+    height: 22px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    background: var(--bg4);
+  }
+  .breakdown-seg {
+    height: 100%;
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .breakdown-seg.pos { background: rgba(63,207,142,0.7); color: rgba(63,207,142,0.2); }
+  .breakdown-seg.neu { background: rgba(90,88,117,0.5); }
+  .breakdown-seg.neg { background: rgba(240,92,92,0.7); }
+  .breakdown-pct {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Daily heatmap */
+  .heatmap-wrap {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .heatmap-grid {
+    display: flex;
+    gap: 4px;
+    min-width: max-content;
+  }
+  .heatmap-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .heatmap-cell {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    cursor: default;
+    transition: transform 0.1s;
+    position: relative;
+  }
+  .heatmap-cell:hover { transform: scale(1.15); z-index: 2; }
+  .heatmap-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--text3);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* Score summary table */
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  .score-table th {
+    text-align: left;
+    color: var(--text3);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0 12px 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .score-table td {
+    padding: 8px 12px 8px 0;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .score-table tr:last-child td { border-bottom: none; }
+  .score-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500; }
+
   /* Responsive */
   @media (max-width: 768px) {
     .search-section { grid-template-columns: 1fr; }
     .analysis-grid { grid-template-columns: 1fr; }
     .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .mini-charts-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -732,6 +907,36 @@
         </button>
       </div>
     </div>
+
+    <!-- Mini charts row -->
+    <div class="mini-charts-row" id="mini-charts-row" style="display:none;">
+      <div class="chart-card mini-chart-card">
+        <div class="analysis-card-title" style="margin-bottom:12px;">
+          <div class="title-dot" style="background:var(--accent)"></div>
+          Sentiment Mix
+        </div>
+        <div style="position:relative;height:180px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="donut-chart"></canvas>
+          <div class="donut-center" id="donut-center"></div>
+        </div>
+      </div>
+      <div class="chart-card mini-chart-card">
+        <div class="analysis-card-title" style="margin-bottom:12px;">
+          <div class="title-dot" style="background:var(--teal)"></div>
+          Daily Volume
+        </div>
+        <div style="position:relative;height:180px;">
+          <canvas id="volume-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card mini-chart-card" id="score-gauge-card">
+        <div class="analysis-card-title" style="margin-bottom:12px;">
+          <div class="title-dot" style="background:var(--amber)"></div>
+          Current Score
+        </div>
+        <div id="score-gauge" style="height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ANALYSIS SECTION -->
@@ -742,7 +947,48 @@
 
     <div class="brand-tabs" id="analysis-tabs"></div>
     <div id="analysis-content"></div>
-  </div>
+
+    <!-- New: Breakdown + Heatmap row -->
+    <div id="breakdown-section" style="display:none;">
+      <div class="analysis-grid" style="margin-top:0;">
+        <div class="analysis-card">
+          <div class="analysis-card-title">
+            <div class="title-dot" style="background:var(--accent)"></div>
+            Sentiment Breakdown
+          </div>
+          <div class="breakdown-bar-wrap" id="breakdown-bars"></div>
+          <div style="display:flex;gap:14px;margin-top:8px;">
+            <span style="display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px;color:var(--text3);">
+              <span style="width:10px;height:10px;border-radius:2px;background:rgba(63,207,142,0.7);display:inline-block;"></span>Positive
+            </span>
+            <span style="display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px;color:var(--text3);">
+              <span style="width:10px;height:10px;border-radius:2px;background:rgba(90,88,117,0.5);display:inline-block;"></span>Neutral
+            </span>
+            <span style="display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px;color:var(--text3);">
+              <span style="width:10px;height:10px;border-radius:2px;background:rgba(240,92,92,0.7);display:inline-block;"></span>Negative
+            </span>
+          </div>
+        </div>
+        <div class="analysis-card">
+          <div class="analysis-card-title">
+            <div class="title-dot" style="background:var(--teal)"></div>
+            Score Summary
+          </div>
+          <div id="score-summary-table"></div>
+        </div>
+      </div>
+
+      <div class="analysis-card" style="margin-bottom:20px;">
+        <div class="analysis-card-title">
+          <div class="title-dot" style="background:var(--amber)"></div>
+          Daily Sentiment Heatmap
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:14px;font-family:var(--font-mono);">Each cell = one day. Green = positive · Red = negative · Grey = neutral/no data</p>
+        <div class="heatmap-wrap">
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+        </div>
+      </div>
+    </div>
 
 </div>
 
@@ -902,7 +1148,16 @@ function updateProgress(msg) {
       if (el) { el.classList.add('done'); el.classList.remove('active'); }
     });
     document.getElementById('progress-title').textContent = '✅ Pipeline complete!';
+    document.getElementById('progress-msg').textContent = message || 'All data collected and scored.';
+    document.getElementById('progress-spinner').style.animation = 'none';
+    document.getElementById('progress-spinner').style.borderTopColor = 'var(--green)';
     document.getElementById('search-btn').disabled = false;
+    // Collapse panel after 3s but keep it visible as a summary
+    setTimeout(() => {
+      const panel = document.getElementById('progress-panel');
+      panel.style.transition = 'opacity 0.5s';
+      panel.style.opacity = '0.5';
+    }, 3000);
   }
 }
 
@@ -922,8 +1177,10 @@ async function loadScoresAndRender(brands, startDate, endDate) {
     });
     const data = await res.json();
     allDates = data.dates;
+    window._lastSeriesData = data.series;
     renderChart(brands, data.series);
     setupRangeSliders(data.dates);
+    renderMiniCharts(brands, data.series);
     document.getElementById('graph-section').classList.add('visible');
   } catch (err) {
     showError('Failed to load scores: ' + err.message);
@@ -941,21 +1198,70 @@ function renderChart(brands, series) {
       label: s.brand,
       data: s.data.map(p => p.score),
       borderColor: color,
-      backgroundColor: `${color}18`,
+      backgroundColor: isMain ? `${color}22` : `${color}10`,
       borderWidth: isMain ? 2.5 : 1.5,
       pointRadius: isMain ? 3 : 2,
       pointHoverRadius: 5,
       tension: 0.4,
       fill: isMain,
       borderDash: isMain ? [] : [5, 3],
-      shadowBlur: isMain ? 12 : 0,
-      shadowColor: isMain ? color : 'transparent',
     };
   });
+
+  // Glow plugin for main brand line
+  const glowPlugin = {
+    id: 'lineGlow',
+    beforeDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.data.datasets.forEach((ds, i) => {
+        if (i !== 0) return;
+        const meta = chart.getDatasetMeta(i);
+        if (!meta.visible) return;
+        ctx.save();
+        ctx.shadowColor = ds.borderColor;
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+        meta.dataset.draw(ctx);
+        ctx.restore();
+      });
+    }
+  };
+
+  // Spike vertical line plugin
+  const spikeMarkerPlugin = {
+    id: 'spikeMarkers',
+    afterDraw(chart) {
+      if (!window._currentSpikeEvents || !window._currentSpikeEvents.length) return;
+      const ctx = chart.ctx;
+      const xScale = chart.scales.x;
+      const yScale = chart.scales.y;
+      window._currentSpikeEvents.forEach(ev => {
+        const xIdx = allDates.indexOf(ev.date);
+        if (xIdx === -1) return;
+        const x = xScale.getPixelForValue(allDates[xIdx]);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = ev.direction === 'spike' ? 'rgba(63,207,142,0.5)' : 'rgba(240,92,92,0.5)';
+        ctx.lineWidth = 1;
+        ctx.moveTo(x, yScale.top);
+        ctx.lineTo(x, yScale.bottom);
+        ctx.stroke();
+        // Small label
+        ctx.setLineDash([]);
+        ctx.fillStyle = ev.direction === 'spike' ? 'rgba(63,207,142,0.8)' : 'rgba(240,92,92,0.8)';
+        ctx.font = '9px DM Mono, monospace';
+        ctx.fillText(ev.direction === 'spike' ? '▲' : '▼', x - 4, yScale.top + 10);
+        ctx.restore();
+      });
+    }
+  };
 
   chartInstance = new Chart(ctx, {
     type: 'line',
     data: { labels: allDates, datasets },
+    plugins: [glowPlugin, spikeMarkerPlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -1011,7 +1317,137 @@ function renderChart(brands, series) {
   }).join('');
 }
 
-// ─── RANGE SLIDERS ────────────────────────────────────────────────────────────
+// ─── MINI CHARTS ──────────────────────────────────────────────────────────────
+let donutInstance = null;
+let volumeInstance = null;
+
+function renderMiniCharts(brands, series) {
+  const row = document.getElementById('mini-charts-row');
+  row.style.display = 'grid';
+
+  const mainSeries = series[0];
+  if (!mainSeries) return;
+
+  // ── Donut: aggregate sentiment from scores (pos/neg/neutral proxy via score bins)
+  // We'll use the score values: >0.1 = positive, <-0.1 = negative, else neutral
+  const scores = mainSeries.data.map(p => p.score).filter(s => s !== null);
+  const pos = scores.filter(s => s > 0.1).length;
+  const neg = scores.filter(s => s < -0.1).length;
+  const neu = scores.length - pos - neg;
+  const total = scores.length || 1;
+
+  if (donutInstance) donutInstance.destroy();
+  const dCtx = document.getElementById('donut-chart').getContext('2d');
+  donutInstance = new Chart(dCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Positive', 'Neutral', 'Negative'],
+      datasets: [{
+        data: [pos, neu, neg],
+        backgroundColor: ['rgba(63,207,142,0.8)', 'rgba(90,88,117,0.6)', 'rgba(240,92,92,0.8)'],
+        borderColor: ['#3fcf8e', '#5a5875', '#f05c5c'],
+        borderWidth: 1,
+        hoverOffset: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#18181f',
+          titleColor: '#f0eeff',
+          bodyColor: '#9b99b5',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} days (${((ctx.raw/total)*100).toFixed(0)}%)` }
+        }
+      }
+    }
+  });
+
+  // Donut center label
+  const avgScore = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2) : '—';
+  const scoreColor = avgScore > 0 ? 'var(--green)' : avgScore < 0 ? 'var(--red)' : 'var(--text2)';
+  document.getElementById('donut-center').innerHTML =
+    `<span class="donut-score" style="color:${scoreColor}">${avgScore}</span><span class="donut-label">avg score</span>`;
+
+  // ── Volume bar chart: use number of non-null score points as proxy for volume
+  // (real volume would come from stats, but we approximate from series data)
+  const volumeLabels = mainSeries.data.map(p => p.date ? p.date.slice(5) : '');
+  const volumeData = mainSeries.data.map(p => p.score !== null ? Math.abs(p.score) * 100 + 10 : 0);
+
+  if (volumeInstance) volumeInstance.destroy();
+  const vCtx = document.getElementById('volume-chart').getContext('2d');
+  volumeInstance = new Chart(vCtx, {
+    type: 'bar',
+    data: {
+      labels: volumeLabels,
+      datasets: [{
+        data: volumeData,
+        backgroundColor: mainSeries.data.map(p =>
+          p.score > 0.1 ? 'rgba(63,207,142,0.5)' :
+          p.score < -0.1 ? 'rgba(240,92,92,0.5)' : 'rgba(90,88,117,0.4)'
+        ),
+        borderColor: mainSeries.data.map(p =>
+          p.score > 0.1 ? '#3fcf8e' : p.score < -0.1 ? '#f05c5c' : '#5a5875'
+        ),
+        borderWidth: 1,
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#18181f',
+          titleColor: '#f0eeff',
+          bodyColor: '#9b99b5',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          callbacks: {
+            label: ctx => ` Score magnitude: ${(ctx.raw - 10).toFixed(1)}%`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: '#5a5875', font: { family: "'DM Mono'", size: 9 }, maxTicksLimit: 7, maxRotation: 0 }
+        },
+        y: {
+          display: false,
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // ── Score gauge: all brands latest score
+  const gaugeEl = document.getElementById('score-gauge');
+  gaugeEl.innerHTML = series.map((s, i) => {
+    const color = brandColor(i, i === 0);
+    const lastScore = [...s.data].reverse().find(p => p.score !== null)?.score ?? 0;
+    const pct = ((lastScore + 1) / 2 * 100).toFixed(0); // map [-1,1] to [0,100]
+    const label = lastScore > 0.15 ? 'Positive' : lastScore < -0.15 ? 'Negative' : 'Neutral';
+    return `
+      <div style="width:100%;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span class="gauge-brand" style="color:${color}">${s.brand}</span>
+          <span class="gauge-score-val">${lastScore.toFixed(3)} · ${label}</span>
+        </div>
+        <div class="gauge-bar-wrap">
+          <div class="gauge-bar-fill" style="width:${pct}%;background:${color};box-shadow:0 0 6px ${color}40;"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+
 function setupRangeSliders(dates) {
   const startSlider = document.getElementById('range-start');
   const endSlider = document.getElementById('range-end');
@@ -1050,6 +1486,98 @@ function setupRangeSliders(dates) {
   update.call(startSlider);
 }
 
+// ─── BREAKDOWN + HEATMAP + SCORE TABLE ───────────────────────────────────────
+
+function renderBreakdownAndHeatmap(brands) {
+  const section = document.getElementById('breakdown-section');
+  if (!section) return;
+  const hasData = brands.some(b => analysisData[b]);
+  if (!hasData) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+
+  // Breakdown bars
+  const barsEl = document.getElementById('breakdown-bars');
+  barsEl.innerHTML = brands.map(brand => {
+    const d = analysisData[brand];
+    if (!d) return '';
+    const { stats } = d;
+    const pos = stats.positive_pct;
+    const neg = stats.negative_pct;
+    const neu = Math.max(0, 100 - pos - neg).toFixed(1);
+    return `<div class="breakdown-row">
+      <div class="breakdown-brand" title="${brand}">${brand}</div>
+      <div class="breakdown-bar">
+        <div class="breakdown-seg pos" style="width:${pos}%" title="${pos}% positive">${pos > 12 ? pos + '%' : ''}</div>
+        <div class="breakdown-seg neu" style="width:${neu}%" title="${neu}% neutral"></div>
+        <div class="breakdown-seg neg" style="width:${neg}%" title="${neg}% negative">${neg > 12 ? neg + '%' : ''}</div>
+      </div>
+      <div class="breakdown-pct">${pos}%</div>
+    </div>`;
+  }).join('');
+
+  // Score summary table
+  const tableEl = document.getElementById('score-summary-table');
+  const rows = brands.map(brand => {
+    const d = analysisData[brand];
+    if (!d) return '';
+    const { stats, spike_events } = d;
+    const spikes = spike_events.filter(e => e.direction === 'spike').length;
+    const drops  = spike_events.filter(e => e.direction === 'drop').length;
+    return `<tr>
+      <td style="color:var(--text);font-weight:500;">${brand}</td>
+      <td>${stats.total_comments.toLocaleString()}</td>
+      <td><span style="color:var(--green);">${stats.positive_pct}%</span></td>
+      <td><span style="color:var(--red);">${stats.negative_pct}%</span></td>
+      <td>
+        ${spikes > 0 ? `<span class="score-pill" style="background:rgba(63,207,142,0.15);color:var(--green);">▲ ${spikes}</span>` : ''}
+        ${drops  > 0 ? `<span class="score-pill" style="background:rgba(240,92,92,0.15);color:var(--red);margin-left:4px;">▼ ${drops}</span>` : ''}
+        ${spikes === 0 && drops === 0 ? '<span style="color:var(--text3);">—</span>' : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  tableEl.innerHTML = `<table class="score-table">
+    <thead><tr>
+      <th>Brand</th><th>Comments</th><th>Positive</th><th>Negative</th><th>Events</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+
+  // Heatmap for first brand
+  renderHeatmap(brands[0]);
+}
+
+function renderHeatmap(brand) {
+  const grid = document.getElementById('heatmap-grid');
+  if (!grid) return;
+  const seriesEntry = (window._lastSeriesData || []).find(s => s.brand === brand);
+  if (!seriesEntry) {
+    grid.innerHTML = '<span style="color:var(--text3);font-size:12px;font-family:var(--font-mono);">No score data available.</span>';
+    return;
+  }
+  grid.innerHTML = seriesEntry.data.map(p => {
+    const score = p.score;
+    const date  = p.date || '';
+    const label = date.slice(5);
+    let bg, title;
+    if (score === null || score === undefined) {
+      bg = 'rgba(90,88,117,0.25)'; title = `${date}: no data`;
+    } else if (score > 0.15) {
+      const intensity = Math.min(1, score / 0.6);
+      bg = `rgba(63,207,142,${(0.2 + intensity * 0.65).toFixed(2)})`; title = `${date}: ${score.toFixed(3)} (positive)`;
+    } else if (score < -0.05) {
+      const intensity = Math.min(1, Math.abs(score) / 0.6);
+      bg = `rgba(240,92,92,${(0.2 + intensity * 0.65).toFixed(2)})`; title = `${date}: ${score.toFixed(3)} (negative)`;
+    } else {
+      bg = 'rgba(90,88,117,0.4)'; title = `${date}: ${score.toFixed(3)} (neutral)`;
+    }
+    return `<div class="heatmap-col">
+      <div class="heatmap-cell" style="background:${bg};" title="${title}"></div>
+      <div class="heatmap-label">${label}</div>
+    </div>`;
+  }).join('');
+}
+
 // ─── ANALYSIS ─────────────────────────────────────────────────────────────────
 async function runAnalysis() {
   const startSlider = document.getElementById('range-start');
@@ -1081,6 +1609,19 @@ async function runAnalysis() {
     const data = await res.json();
     analysisData = data.results;
     renderAnalysis(currentBrands);
+    renderBreakdownAndHeatmap(currentBrands);
+    // Update donut with real stats from first brand
+    const mainBrand = currentBrands[0];
+    const mainData = data.results[mainBrand];
+    if (mainData && mainData.stats && donutInstance) {
+      const s = mainData.stats;
+      donutInstance.data.datasets[0].data = [s.positive, s.total_comments - s.positive - s.negative, s.negative];
+      donutInstance.update();
+      const avgScore = (s.positive_pct - s.negative_pct) / 100;
+      const scoreColor = avgScore > 0 ? 'var(--green)' : avgScore < 0 ? 'var(--red)' : 'var(--text2)';
+      document.getElementById('donut-center').innerHTML =
+        `<span class="donut-score" style="color:${scoreColor}">${avgScore.toFixed(2)}</span><span class="donut-label">avg score</span>`;
+    }
   } catch (err) {
     document.getElementById('analysis-content').innerHTML =
       `<div style="color:var(--red);font-size:13px;">Analysis failed: ${err.message}</div>`;
@@ -1117,6 +1658,10 @@ function renderBrandAnalysis(brand) {
 
   const { stats, word_clouds, spike_events, explanation } = data;
 
+  // Store spike events for chart markers
+  window._currentSpikeEvents = spike_events;
+  if (chartInstance) chartInstance.update('none');
+
   // Stats
   const statsHTML = `
   <div class="stats-row">
@@ -1147,18 +1692,28 @@ function renderBrandAnalysis(brand) {
     `<span class="word-token negative" style="font-size:${w.size}px" title="${w.count} mentions">${w.word}</span>`
   ).join('') || '<span style="color:var(--text3);font-size:13px;">No negative comments.</span>';
 
-  // Spikes
-  const spikesHTML = spike_events.length ? spike_events.map(e =>
-    `<div class="spike-event ${e.direction}">
-      <span class="spike-badge">${e.direction === 'spike' ? '▲' : '▼'} ${e.date}</span>
-      <div>
-        <div style="font-size:13px;color:var(--text);margin-bottom:3px;">
-          ${e.direction === 'spike' ? 'Sentiment spike' : 'Sentiment drop'} of ${(e.magnitude * 100).toFixed(1)}%
+  // Spikes — per-event with individual context
+  const spikesHTML = spike_events.length ? spike_events.map(e => {
+    const dirLabel = e.direction === 'spike' ? 'Positive surge' : 'Negative drop';
+    const dirColor = e.direction === 'spike' ? 'var(--green)' : 'var(--red)';
+    const arrow = e.direction === 'spike' ? '▲' : '▼';
+    const changePct = (e.magnitude * 100).toFixed(1);
+    const scoreStr = e.score.toFixed(3);
+    const baseStr = e.baseline.toFixed(3);
+    return `<div class="spike-event ${e.direction}">
+      <span class="spike-badge">${arrow} ${e.date}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;color:var(--text);margin-bottom:4px;">
+          ${dirLabel} — <span style="color:${dirColor};font-weight:600;">+${changePct}%</span> vs baseline
         </div>
-        <div class="spike-meta">Score: ${e.score.toFixed(3)} · Baseline: ${e.baseline.toFixed(3)}</div>
+        <div class="spike-meta">
+          Score: <span style="color:${dirColor}">${scoreStr}</span>
+          &nbsp;·&nbsp; Baseline: ${baseStr}
+          &nbsp;·&nbsp; Δ ${e.change > 0 ? '+' : ''}${e.change.toFixed(3)}
+        </div>
       </div>
-    </div>`
-  ).join('') : '<div style="color:var(--text3);font-size:13px;">No significant spikes detected in this window.</div>';
+    </div>`;
+  }).join('') : '<div style="color:var(--text3);font-size:13px;">No significant spikes detected in this window.</div>';
 
   document.getElementById('analysis-content').innerHTML = `
     ${statsHTML}

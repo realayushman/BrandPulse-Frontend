@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 GROQ_API_KEY  = os.getenv("GROQ_API_KEY",  "")
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL    = os.getenv("GROQ_MODEL", "llama3-8b-8192")   # fast + free-tier friendly
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")   # fast + free-tier friendly
 
 STOPWORDS = {
     "the","a","an","and","or","but","in","on","at","to","for","of","with",
@@ -172,13 +172,15 @@ def _call_groq(prompt: str, max_tokens: int = 600) -> Optional[str]:
             resp = requests.post(GROQ_CHAT_URL, headers=headers, json=payload, timeout=20)
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"].strip()
-        except requests.exceptions.Timeout:
-            logger.warning(f"Groq timeout attempt {attempt+1}")
-            time.sleep(2 ** attempt)
         except Exception as e:
             logger.warning(f"Groq error attempt {attempt+1}: {e}")
+            try:
+                logger.warning(f"Groq response body: {resp.text}")
+            except:
+                pass
             time.sleep(2 ** attempt)
-    return None
+        
+        return None
 
 
 def generate_explanation(
